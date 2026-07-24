@@ -949,6 +949,80 @@ elif page == "🎯 Prediction":
             st.error("🔴 Delivery May Be Delayed")
 
         st.write("")
+elif page == "💡 Business Insights & Recommendation":
 
+    st.title("📈 Business Insights & Recommendations")
+
+    # ======================================
+    # BUSINESS INSIGHTS
+    # ======================================
+
+    st.header("📊 Business Insights")
+
+    with st.expander("🚦 Insight 1: Traffic Impact"):
+        st.write("""
+        Heavy traffic conditions result in the highest average delivery time,
+        indicating that traffic congestion is the primary factor affecting delivery efficiency.
+        """)
+
+    with st.expander("🌦️ Insight 2: Weather Impact"):
+        st.write("""
+        Stormy and foggy weather conditions significantly increase delivery time
+        compared to sunny weather.
+        """)
+
+    with st.expander("🏙️ Insight 3: City Analysis"):
+        st.write("""
+        Metropolitan cities receive the highest number of orders,
+        requiring greater delivery capacity.
+        """)
+
+    with st.expander("🛵 Insight 4: Vehicle Analysis"):
+        st.write("""
+        Vehicle type influences delivery performance.
+        Two-wheelers are generally more efficient in urban traffic.
+        """)
+
+    with st.expander("🎉 Insight 5: Festival Analysis"):
+        st.write("""
+        Delivery time increases during festivals due to higher demand
+        and increased road congestion.
+        """)
+
+    # ======================================
+    # BUSINESS RECOMMENDATIONS
+    # ======================================
+
+    st.header("💡 Business Recommendations")
+
+    with st.expander("🚀 Recommendation 1: Optimize Delivery Routes"):
+        st.write("""
+        Use real-time traffic navigation and dynamic route optimization
+        to reduce delivery delays.
+        """)
+
+    with st.expander("👨‍🍳 Recommendation 2: Increase Riders During Peak Hours"):
+        st.write("""
+        Deploy additional delivery partners during heavy traffic
+        and festival periods.
+        """)
+
+    with st.expander("🛵 Recommendation 3: Improve Vehicle Allocation"):
+        st.write("""
+        Assign scooters or motorcycles for urban deliveries
+        to improve delivery efficiency.
+        """)
+
+    with st.expander("🌦️ Recommendation 4: Weather-Based ETA"):
+        st.write("""
+        Use weather forecasts to provide more accurate
+        estimated delivery times to customers.
+        """)
+
+    with st.expander("⭐ Recommendation 5: Monitor Delivery Performance"):
+        st.write("""
+        Track rider performance and reward high-performing
+        delivery partners to improve service quality.
+        """)
         
 
