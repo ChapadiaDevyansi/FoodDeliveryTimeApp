@@ -482,27 +482,9 @@ elif page == "🤖 ML Models":
 
     st.plotly_chart(fig, use_container_width=True)
 
-    fig = px.bar(
-    model_df,
-    x="Model",
-    y="RMSE",
-    color="Model",
-    text_auto=".2f",
-    title="RMSE Comparison"
-    )
+    
 
-    st.plotly_chart(fig, use_container_width=True)
-
-    fig = px.bar(
-    model_df,
-    x="Model",
-    y="MAE",
-    color="Model",
-    text_auto=".2f",
-    title="MAE Comparison"
-    )
-
-    st.plotly_chart(fig, use_container_width=True)
+    
 
 elif page == "⭐ Feature Importance":
 
