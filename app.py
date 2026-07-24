@@ -480,7 +480,7 @@ elif page == "🤖 ML Models":
     title="R² Score Comparison"
     )
 
-    
+    st.plotly_chart(fig, use_container_width=True)
 
 elif page == "⭐ Feature Importance":
 
