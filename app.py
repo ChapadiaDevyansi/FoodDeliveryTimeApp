@@ -950,48 +950,11 @@ elif page == "🎯 Prediction":
 
         st.write("")
 
-        # ==========================================
-        # Prediction Summary
-        # ==========================================
+        
 
-        st.subheader("📋 Prediction Summary")
+elif page == "💡 Business Insights":
 
-        left, right = st.columns(2)
-
-        with left:
-
-            st.info(f"🌦️ Weather : **{weather}**")
-            st.info(f"🚦 Traffic : **{traffic}**")
-            st.info(f"🏙️ City : **{city}**")
-
-        with right:
-
-            st.info(f"🍽️ Order Type : **{order_type}**")
-            st.info(f"🏍️ Vehicle : **{vehicle_type}**")
-            st.info(f"🎉 Festival : **{festival}**")
-
-        st.write("")
-
-        summary = pd.DataFrame([{
-            "Age": age,
-            "Rating": rating,
-            "Distance (KM)": distance,
-            "Prep Time": prep_time,
-            "Order Hour": order_hour,
-            "Pickup Hour": pickup_hour,
-            "Weekend": "Yes" if weekend else "No",
-            "Peak Hour": "Yes" if peak_hour else "No"
-        }])
-
-        st.dataframe(
-            summary,
-            use_container_width=True,
-            hide_index=True
-        )
-
-elif page == "💡 Business Insights & Recommendation":
-
-    st.title("📈 Business Insights & Recommendations")
+    st.title("📈 Business Insights")
 
     # ======================================
     # BUSINESS INSIGHTS
@@ -1029,38 +992,4 @@ elif page == "💡 Business Insights & Recommendation":
         and increased road congestion.
         """)
 
-    # ======================================
-    # BUSINESS RECOMMENDATIONS
-    # ======================================
-
-    st.header("💡 Business Recommendations")
-
-    with st.expander("🚀 Recommendation 1: Optimize Delivery Routes"):
-        st.write("""
-        Use real-time traffic navigation and dynamic route optimization
-        to reduce delivery delays.
-        """)
-
-    with st.expander("👨‍🍳 Recommendation 2: Increase Riders During Peak Hours"):
-        st.write("""
-        Deploy additional delivery partners during heavy traffic
-        and festival periods.
-        """)
-
-    with st.expander("🛵 Recommendation 3: Improve Vehicle Allocation"):
-        st.write("""
-        Assign scooters or motorcycles for urban deliveries
-        to improve delivery efficiency.
-        """)
-
-    with st.expander("🌦️ Recommendation 4: Weather-Based ETA"):
-        st.write("""
-        Use weather forecasts to provide more accurate
-        estimated delivery times to customers.
-        """)
-
-    with st.expander("⭐ Recommendation 5: Monitor Delivery Performance"):
-        st.write("""
-        Track rider performance and reward high-performing
-        delivery partners to improve service quality.
-        """)
+   
