@@ -61,7 +61,6 @@ st.sidebar.image(
     width=80
 )
 
-
 # Load Dataset
 @st.cache_data
 def load_data():
@@ -318,7 +317,6 @@ elif page == "📈 EDA":
         key="vehicle_chart"
     )
 
-
     col5, col6 = st.columns(2)
 
     hour_df = (
@@ -378,7 +376,6 @@ elif page == "📈 EDA":
         use_container_width=True,
         config={"displayModeBar":False}
     )
-
 
     weekday_df = (
     filtered_df.groupby("Order_Weekday")["Time_taken(min)"]
@@ -482,27 +479,7 @@ elif page == "🤖 ML Models":
 
     st.plotly_chart(fig, use_container_width=True)
 
-     fig = px.bar(
-    model_df,
-    x="Model",
-    y="RMSE",
-    color="Model",
-    text_auto=".2f",
-    title="RMSE Comparison"
-    )
-
-    st.plotly_chart(fig, use_container_width=True)
-
-    fig = px.bar(
-    model_df,
-    x="Model",
-    y="MAE",
-    color="Model",
-    text_auto=".2f",
-    title="MAE Comparison"
-    )
-
-    st.plotly_chart(fig, use_container_width=True)
+    
 
 elif page == "⭐ Feature Importance":
 
@@ -862,7 +839,6 @@ elif page == "🎯 Prediction":
 
         input_data = pd.DataFrame([input_dict])
 
-
         input_data = input_data[feature_names]
 
         # ==========================================
@@ -949,6 +925,46 @@ elif page == "🎯 Prediction":
             st.error("🔴 Delivery May Be Delayed")
 
         st.write("")
+
+        # ==========================================
+        # Prediction Summary
+        # ==========================================
+
+        st.subheader("📋 Prediction Summary")
+
+        left, right = st.columns(2)
+
+        with left:
+
+            st.info(f"🌦️ Weather : **{weather}**")
+            st.info(f"🚦 Traffic : **{traffic}**")
+            st.info(f"🏙️ City : **{city}**")
+
+        with right:
+
+            st.info(f"🍽️ Order Type : **{order_type}**")
+            st.info(f"🏍️ Vehicle : **{vehicle_type}**")
+            st.info(f"🎉 Festival : **{festival}**")
+
+        st.write("")
+
+        summary = pd.DataFrame([{
+            "Age": age,
+            "Rating": rating,
+            "Distance (KM)": distance,
+            "Prep Time": prep_time,
+            "Order Hour": order_hour,
+            "Pickup Hour": pickup_hour,
+            "Weekend": "Yes" if weekend else "No",
+            "Peak Hour": "Yes" if peak_hour else "No"
+        }])
+
+        st.dataframe(
+            summary,
+            use_container_width=True,
+            hide_index=True
+        )
+
 elif page == "💡 Business Insights & Recommendation":
 
     st.title("📈 Business Insights & Recommendations")
@@ -1024,5 +1040,4 @@ elif page == "💡 Business Insights & Recommendation":
         Track rider performance and reward high-performing
         delivery partners to improve service quality.
         """)
-        
 
