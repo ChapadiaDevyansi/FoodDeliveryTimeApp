@@ -482,7 +482,7 @@ elif page == "🤖 ML Models":
 
     st.plotly_chart(fig, use_container_width=True)
 
-     fig = px.bar(
+    fig = px.bar(
     model_df,
     x="Model",
     y="RMSE",
