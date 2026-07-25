@@ -69,23 +69,29 @@ def load_data():
 
 df = load_data()
 
-rf_model = joblib.load("random_forest_model.pkl")
-feature_names = joblib.load("feature_names.pkl")
-encoders = joblib.load("label_encoders.pkl")
+@st.cache_resource
+def load_models():
+    model = joblib.load("random_forest_model.pkl")
+    features = joblib.load("feature_names.pkl")
+    enc = joblib.load("label_encoders.pkl")
+    return model, features, enc
+
+rf_model, feature_names, encoders = load_models()
 
 st.sidebar.title("Navigation")
 
 page = st.sidebar.radio(
-    "",
+    "Menu",
     [
         "🏠 Home",
         "📈 EDA",
         "🤖 ML Models",
         "⭐ Feature Importance",
         "🎯 Prediction",
-        "💡 Business Insights & Recommendation",
+        "💡 Business Insights",
         
-    ]
+    ],
+    label_visibility="collapsed"
 )
 
 if page == "🏠 Home":
@@ -135,19 +141,7 @@ if page == "🏠 Home":
 
     left, right = st.columns([2,1])
 
-    with left:
-        st.subheader("📖 Project Summary")
-
-        st.write("""
-        This project focuses on predicting food delivery time using Machine Learning.
-        The dataset was cleaned, preprocessed, and analyzed to identify the factors
-        that influence delivery duration. Multiple regression models were trained and
-        evaluated to determine the most accurate prediction model.
-
-        The dashboard provides interactive visualizations, model performance
-        comparison, delivery time prediction, and business insights to support
-        better operational decision-making.
-        """)
+    
 
 elif page == "📈 EDA":
 
@@ -512,15 +506,9 @@ elif page == "⭐ Feature Importance":
 
     st.plotly_chart(fig, use_container_width=True)
 
-    st.subheader("🏆 Top 10 Important Features")
-    st.dataframe(feature_importance.head(10), use_container_width=True)
-
+    
     
 elif page == "🎯 Prediction":
-
-    # ======================================================
-    # PAGE HEADER
-    # ======================================================
 
     st.markdown("""
     <div style="
@@ -538,276 +526,81 @@ elif page == "🎯 Prediction":
     </div>
     """, unsafe_allow_html=True)
 
-    # ======================================================
-    # DELIVERY INFORMATION
-    # ======================================================
-
-    st.subheader("👤 Delivery Information")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        age = st.slider(
-            "Delivery Person Age",
-            min_value=18,
-            max_value=60,
-            value=30
-        )
-
-        rating = st.slider(
-            "Delivery Person Rating",
-            min_value=1.0,
-            max_value=5.0,
-            value=4.5,
-            step=0.1
-        )
-
-        vehicle_condition = st.selectbox(
-            "Vehicle Condition",
-            [0, 1, 2, 3]
-        )
-
-    with col2:
-
-        multiple_deliveries = st.selectbox(
-            "Multiple Deliveries",
-            [0, 1, 2, 3]
-        )
-
-        prep_time = st.number_input(
-            "Preparation Time (Minutes)",
-            min_value=0,
-            value=15
-        )
-
-        distance = st.number_input(
-            "Distance (KM)",
-            min_value=0.0,
-            value=5.0,
-            step=0.1
-        )
-
-    st.divider()
-
-    # ======================================================
-    # LOCATION DETAILS
-    # ======================================================
-
-    st.subheader("📍 Location Details")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        restaurant_lat = st.number_input(
-            "Restaurant Latitude",
-            value=22.745049,
-            format="%.6f"
-        )
-
-        restaurant_long = st.number_input(
-            "Restaurant Longitude",
-            value=75.892471,
-            format="%.6f"
-        )
-
-    with col2:
-
-        delivery_lat = st.number_input(
-            "Delivery Latitude",
-            value=22.765049,
-            format="%.6f"
-        )
-
-        delivery_long = st.number_input(
-            "Delivery Longitude",
-            value=75.912471,
-            format="%.6f"
-        )
-
-    st.divider()
-
-        # ======================================================
-    # ENVIRONMENT DETAILS
-    # ======================================================
+    # Fixed default values (not shown to user, but needed by the model)
+    age = 30
+    rating = 4.5
+    vehicle_condition = 1
+    multiple_deliveries = 1
+    prep_time = 15
+    distance = 5.0
+    restaurant_lat = 22.745049
+    restaurant_long = 75.892471
+    delivery_lat = 22.765049
+    delivery_long = 75.912471
 
     st.subheader("🌦 Environment Details")
 
     col1, col2 = st.columns(2)
 
     with col1:
+        weather_map = {"Cloudy": 0, "Fog": 1, "Sandstorms": 3, "Stormy": 4, "Sunny": 5, "Windy": 6}
+        weather = st.selectbox("Weather Condition", list(weather_map.keys()))
 
-        weather_map = {
-        "Cloudy": 0,
-        "Fog": 1,
-        "Sandstorms": 3,
-        "Stormy": 4,
-        "Sunny": 5,
-        "Windy": 6
-        }
-        weather = st.selectbox(
-            "Weather Condition",
-            list(weather_map.keys())
-        )
+        traffic_map = {"High": 0, "Jam": 1, "Low": 2, "Medium": 3}
+        traffic = st.selectbox("Road Traffic Density", list(traffic_map.keys()))
 
-        traffic_map = {
-        "High": 0,
-        "Jam": 1,
-        "Low": 2,
-        "Medium": 3
-        }
-        traffic = st.selectbox(
-            "Road Traffic Density",
-            list(traffic_map.keys())
-        )
-
-        city_map = {
-        "Metropolitan": 0,
-        "Semi-Urban": 2,
-        "Urban": 3
-        }
-        city = st.selectbox(
-            "City",
-           list(city_map.keys())
-        )
+        city_map = {"Metropolitan": 0, "Semi-Urban": 2, "Urban": 3}
+        city = st.selectbox("City", list(city_map.keys()))
 
     with col2:
+        order_type_map = {"Buffet": 0, "Drinks": 1, "Meal": 2, "Snack": 3}
+        order_type = st.selectbox("Order Type", list(order_type_map.keys()))
 
-        order_type_map = {
-        "Buffet": 0,
-        "Drinks": 1,
-        "Meal": 2,
-        "Snack": 3
-        }
-        order_type = st.selectbox(
-            "Order Type",
-            list(order_type_map.keys())
-        )
+        vehicle_type_map = {"Bicycle": 0, "Electric Scooter": 1, "Motorcycle": 2, "Scooter": 3}
+        vehicle_type = st.selectbox("Vehicle Type", list(vehicle_type_map.keys()))
 
-        vehicle_type_map = {
-        "Bicycle": 0,
-        "Electric Scooter": 1,
-        "Motorcycle": 2,
-        "Scooter": 3
-        }
-        vehicle_type = st.selectbox(
-            "Vehicle Type",
-            list(vehicle_type_map.keys())
-        )
-
-        festival_map = {
-        "No": 1,
-        "Yes": 2
-        }
-        festival = st.selectbox(
-            "Festival",
-            list(festival_map.keys()),
-            
-        )
+        festival_map = {"No": 1, "Yes": 2}
+        festival = st.selectbox("Festival", list(festival_map.keys()))
 
     st.divider()
-
-    # ======================================================
-    # TIME DETAILS
-    # ======================================================
 
     st.subheader("🕒 Time Details")
 
     col1, col2 = st.columns(2)
 
     with col1:
-
-        order_hour = st.slider(
-            "Order Hour",
-            min_value=0,
-            max_value=23,
-            value=12
-        )
-
-        pickup_hour = st.slider(
-            "Pickup Hour",
-            min_value=0,
-            max_value=23,
-            value=12
-        )
+        order_hour = st.slider("Order Hour", min_value=0, max_value=23, value=12)
+        pickup_hour = st.slider("Pickup Hour", min_value=0, max_value=23, value=12)
 
     with col2:
-
         weekday = st.selectbox(
             "Order Weekday",
-            [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-                "Sunday"
-            ]
+            ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
         )
 
         weekday_mapping = {
-            "Monday": 0,
-            "Tuesday": 1,
-            "Wednesday": 2,
-            "Thursday": 3,
-            "Friday": 4,
-            "Saturday": 5,
-            "Sunday": 6
+            "Monday": 0, "Tuesday": 1, "Wednesday": 2, "Thursday": 3,
+            "Friday": 4, "Saturday": 5, "Sunday": 6
         }
+        weekday_num = weekday_mapping[weekday]
 
-        weekday = weekday_mapping[weekday]
-
-        weekend = st.radio(
-            "Weekend",
-            ["No", "Yes"],
-            horizontal=True
-        )
-
-        weekend = 1 if weekend == "Yes" else 0
-
-        peak_hour = st.radio(
-            "Peak Hour",
-            ["No", "Yes"],
-            horizontal=True
-        )
-
-        peak_hour = 1 if peak_hour == "Yes" else 0
+        # Auto-calculated instead of manual input
+        weekend = 1 if weekday in ["Saturday", "Sunday"] else 0
+        peak_hour = 1 if order_hour in [8, 9, 13, 14, 19, 20, 21] else 0
 
     st.divider()
 
-    # ======================================================
-    # PREDICT BUTTON
-    # ======================================================
-
-    predict = st.button(
-        "🚀 Predict Delivery Time",
-        use_container_width=True,
-        type="primary"
-    )
+    predict = st.button("🚀 Predict Delivery Time", use_container_width=True, type="primary")
 
     if predict:
 
-       
-        # ==========================================
-        # Create Input Dictionary
-        # ==========================================
-
         input_dict = {
-
             "Delivery_person_Age": age,
-
             "Delivery_person_Ratings": rating,
-
             "Restaurant_latitude": restaurant_lat,
-
             "Restaurant_longitude": restaurant_long,
-
             "Delivery_location_latitude": delivery_lat,
-
             "Delivery_location_longitude": delivery_long,
-
             "Weatherconditions": weather_map[weather],
             "Road_traffic_density": traffic_map[traffic],
             "Vehicle_condition": vehicle_condition,
@@ -816,164 +609,58 @@ elif page == "🎯 Prediction":
             "multiple_deliveries": multiple_deliveries,
             "Festival": festival_map[festival],
             "City": city_map[city],
-
             "Order_Hour": order_hour,
-
             "Pickup_Hour": pickup_hour,
-
             "Prep_Time_min": prep_time,
-
             "Distance_km": distance,
-
             "Is_Weekend": weekend,
-
-            "Order_Weekday": weekday,
-
+            "Order_Weekday": weekday_num,
             "Is_Peak_Hour": peak_hour
-
         }
 
-        # ==========================================
-        # Convert Dictionary to DataFrame
-        # ==========================================
-
         input_data = pd.DataFrame([input_dict])
-
         input_data = input_data[feature_names]
 
-        # ==========================================
-        # Predict
-        # ==========================================
-
-        prediction = round(
-            float(rf_model.predict(input_data)[0]),
-            2
-        )
-            # ==========================================
-        # Prediction Result
-        # ==========================================
+        prediction = round(float(rf_model.predict(input_data)[0]), 2)
 
         st.markdown("---")
 
         st.markdown(f"""
         <div style="
-            background:linear-gradient(135deg,#2563EB,#1E40AF);
-            padding:30px;
-            border-radius:18px;
-            color:white;
-            text-align:center;
-            box-shadow:0px 6px 18px rgba(0,0,0,0.20);
+        background:linear-gradient(135deg,#2563EB,#1E40AF);
+        padding:14px 20px;
+        border-radius:12px;
+        color:white;
+        text-align:center;
+        box-shadow:0px 4px 10px rgba(0,0,0,0.15);
+        max-width:420px;
+        margin:0 auto;
         ">
-            <h2>🎯 Estimated Delivery Time</h2>
-            <h1 style="font-size:55px; margin-bottom:0;">
-                {prediction} Minutes
-            </h1>
-            <p style="font-size:18px;">
-                Prediction generated using Random Forest Model
-            </p>
+        <h3 style="margin:0; font-size:16px;">🎯 Estimated Delivery Time</h3>
+        <h2 style="font-size:30px; margin:6px 0 0 0;">
+            {prediction} Minutes
+        </h2>
         </div>
         """, unsafe_allow_html=True)
 
         st.write("")
 
-        # ==========================================
-        # Quick Summary Cards
-        # ==========================================
-
-        col1, col2, col3, col4 = st.columns(4)
-
-        with col1:
-            st.metric(
-                "📍 Distance",
-                f"{distance:.2f} KM"
-            )
-
-        with col2:
-            st.metric(
-                "🍔 Prep Time",
-                f"{prep_time} Min"
-            )
-
-        with col3:
-            st.metric(
-                "⭐ Rating",
-                f"{rating:.1f}"
-            )
-
-        with col4:
-            st.metric(
-                "🚚 Deliveries",
-                multiple_deliveries
-            )
-
-        st.write("")
-
-        # ==========================================
-        # Delivery Status
-        # ==========================================
-
         if prediction <= 25:
-
             st.success("✅ Fast Delivery Expected")
-
         elif prediction <= 40:
-
             st.warning("🟡 Moderate Delivery Time Expected")
-
         else:
-
             st.error("🔴 Delivery May Be Delayed")
 
-        st.write("")
+elif page == "💡 Business Insights":
 
-        # ==========================================
-        # Prediction Summary
-        # ==========================================
-
-        st.subheader("📋 Prediction Summary")
-
-        left, right = st.columns(2)
-
-        with left:
-
-            st.info(f"🌦️ Weather : **{weather}**")
-            st.info(f"🚦 Traffic : **{traffic}**")
-            st.info(f"🏙️ City : **{city}**")
-
-        with right:
-
-            st.info(f"🍽️ Order Type : **{order_type}**")
-            st.info(f"🏍️ Vehicle : **{vehicle_type}**")
-            st.info(f"🎉 Festival : **{festival}**")
-
-        st.write("")
-
-        summary = pd.DataFrame([{
-            "Age": age,
-            "Rating": rating,
-            "Distance (KM)": distance,
-            "Prep Time": prep_time,
-            "Order Hour": order_hour,
-            "Pickup Hour": pickup_hour,
-            "Weekend": "Yes" if weekend else "No",
-            "Peak Hour": "Yes" if peak_hour else "No"
-        }])
-
-        st.dataframe(
-            summary,
-            use_container_width=True,
-            hide_index=True
-        )
-
-elif page == "💡 Business Insights & Recommendation":
-
-    st.title("📈 Business Insights & Recommendations")
+    st.title("📈 Business Insights")
 
     # ======================================
     # BUSINESS INSIGHTS
     # ======================================
 
-    st.header("📊 Business Insights")
+    
 
     with st.expander("🚦 Insight 1: Traffic Impact"):
         st.write("""
@@ -1005,39 +692,4 @@ elif page == "💡 Business Insights & Recommendation":
         and increased road congestion.
         """)
 
-    # ======================================
-    # BUSINESS RECOMMENDATIONS
-    # ======================================
-
-    st.header("💡 Business Recommendations")
-
-    with st.expander("🚀 Recommendation 1: Optimize Delivery Routes"):
-        st.write("""
-        Use real-time traffic navigation and dynamic route optimization
-        to reduce delivery delays.
-        """)
-
-    with st.expander("👨‍🍳 Recommendation 2: Increase Riders During Peak Hours"):
-        st.write("""
-        Deploy additional delivery partners during heavy traffic
-        and festival periods.
-        """)
-
-    with st.expander("🛵 Recommendation 3: Improve Vehicle Allocation"):
-        st.write("""
-        Assign scooters or motorcycles for urban deliveries
-        to improve delivery efficiency.
-        """)
-
-    with st.expander("🌦️ Recommendation 4: Weather-Based ETA"):
-        st.write("""
-        Use weather forecasts to provide more accurate
-        estimated delivery times to customers.
-        """)
-
-    with st.expander("⭐ Recommendation 5: Monitor Delivery Performance"):
-        st.write("""
-        Track rider performance and reward high-performing
-        delivery partners to improve service quality.
-        """)
-
+    
